@@ -276,11 +276,58 @@
   -0.0020409262473599886,
   0.09460312386335996
  ],
+ "t1_cresc_mat_dentro_uf": {
+  "low": 4.199479493208473,
+  "middle": 6.205320746548246,
+  "high": 12.413152148535982
+ },
  "t1_cresc_mat": {
   "high": 0.7743891189785335,
   "low": -2.4934644668837773,
   "middle": -4.040567928111629,
   "zero": 0.030037579819853378
+ },
+ "publica": {
+  "All public schools, 5th grade": [
+   0.02516,
+   -0.0017,
+   0.05201
+  ],
+  "All public schools, same municipalities as the municipal network, 5th grade": [
+   0.02362,
+   -0.00343,
+   0.05067
+  ],
+  "Municipal network, same municipalities, 5th grade": [
+   0.02247,
+   -0.00508,
+   0.05003
+  ],
+  "All public schools, 2025 net of the 2009-2017 linear trend, 5th grade": [
+   0.00863,
+   -0.03587,
+   0.05313
+  ],
+  "All public schools, 9th grade": [
+   0.01095,
+   -0.01717,
+   0.03908
+  ],
+  "All public schools, same municipalities as the municipal network, 9th grade": [
+   0.01598,
+   -0.0153,
+   0.04726
+  ],
+  "Municipal network, same municipalities, 9th grade": [
+   0.02211,
+   -0.01071,
+   0.05493
+  ],
+  "All public schools, 2025 net of the 2009-2017 linear trend, 9th grade": [
+   0.04632,
+   0.00574,
+   0.0869
+  ]
  },
  "p75": 5.013,
  "efeito_esperado_dp": 0.0184,

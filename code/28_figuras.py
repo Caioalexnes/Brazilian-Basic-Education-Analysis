@@ -1,7 +1,8 @@
 """Figures and tables of the paper, from the results files of scripts 13 to 27. Reads no raw data except the
-Ideb files and the enrollment by network (script 25) for the descriptive table.
+Ideb files and the enrollment by network (script 25) for the descriptive table. Tables t7 (revenue lines, script 29)
+and t8 (all public schools, script 30) report exploratory analyses added after a referee-style review.
 
-Outputs: paper/figuras/f1 to f9 (.pdf and .png), paper/tabelas/t1 to t6 (.tex), results/28_numeros.json (every
+Outputs: paper/figuras/f1 to f9 (.pdf and .png), paper/tabelas/t1 to t8 (.tex), results/28_numeros.json (every
 number quoted in the text that is not in a table).
 """
 import os, json, importlib.util, warnings
@@ -252,9 +253,18 @@ if __name__ == '__main__':
             else:
                 cel.append(f(s[col].mean(), d))
         linhas.append(rot + ' & ' + ' & '.join(cel) + ' \\\\')
+        if col == 'cresc_mat':          # the same growth within states: group indicators with state fixed effects
+            s_ = a[np.isfinite(a['cresc_mat'])]
+            X = pd.get_dummies(s_[['grupo', 'uf']].astype(str)).astype(float)
+            X = X.drop(columns=['grupo_zero', X.filter(like='uf_').columns[0]]); X['c'] = 1.0
+            coef = dict(zip(X.columns, np.linalg.lstsq(X.values, s_['cresc_mat'].values, rcond=None)[0]))
+            dentro_uf = {gr: coef[f'grupo_{gr}'] for gr in grupos[1:]}
+            linhas.append('\\quad within state, relative to zero dose & -- & ' + ' & '.join(f(dentro_uf[gr], 1) for gr in grupos[1:]) + ' \\\\')
+            num['t1_cresc_mat_dentro_uf'] = dentro_uf
     tabela('t1_descritivas', 'Dose group & Zero & Low & Middle & High', linhas,
            'Means over the 5,208 municipal networks of the main sample, unless stated. Low, middle and high are terciles of the '
-           'positive predicted dose. Enrollment growth: municipal-network enrollment, Censo Escolar. N: standardized Saeb mean '
+           'positive predicted dose. Enrollment growth: municipal-network enrollment, Censo Escolar; within state: coefficients of the '
+           'dose groups in a regression of the growth on group indicators and state fixed effects. N: standardized Saeb mean '
            'of the municipal network (0 to 10).', 'lrrrr')
     num['t1_cresc_mat'] = a.groupby('grupo')['cresc_mat'].mean().to_dict()
 
@@ -326,25 +336,96 @@ if __name__ == '__main__':
     for _, r in dentro.iterrows():
         nome = r['especificacao'].rsplit(',', 1)[0]
         nome = nome[0].upper() + nome[1:]
-        linhas.append(f'{nome}, {int(r.grade)}th grade & {f(r.beta, 4)} & ({f(r.se, 4)}) & {f(r.beta_p75_dp, 3)} & [{f(r.lo_p75_dp, 3)}, {f(r.hi_p75_dp, 3)}] & {int(r.n)} \\\\')
+        linhas.append(f'{nome}, {int(r.grade)}th grade & {f(r.beta, 4)} & ({f(r.se, 4)}) & {f(r.beta_p75_dp, 3)} & [{f(r.lo_p75_dp, 3)}, {f(r.hi_p75_dp, 3)}] & {n(r.n)} \\\\')
     tabela('t5_dentro', 'Outcome & $\\beta$ & (SE) & At p75, SD & 95\\% interval & Municipalities', linhas,
            'Change in N from 2019 to 2025, municipalities where both the municipal and the state network have N in 2019 and 2025. '
            'Specification as in Table 2.', 'lrrrcr')
 
-    # T6: kink
-    k = ler('23_kink.csv')
-    linhas = []
-    for _, r in k.iterrows():
-        if r['teste'].startswith(('first-stage', 'reduced-form')):
-            continue
-        nome = r['teste'][0].upper() + r['teste'][1:]
-        est_ = f(r.estimativa, 2) if r['tipo'] != 'density' else ''
-        ic = f'[{f(r.lo, 2)}, {f(r.hi, 2)}]' if pd.notna(r['lo']) else ''
-        linhas.append(f'{nome} & {est_} & {ic} & {f(r.p, 3)} \\\\')
+    # T6: kink, in panels with the units of each block
+    k = ler('23_kink.csv').set_index('teste')
+
+    def kl(teste, rot, escala=1.0, d=2):
+        r = k.loc[teste]
+        ic = f'[{f(r.lo / escala, d)}, {f(r.hi / escala, d)}]' if pd.notna(r['lo']) else ''
+        p_ = '' if pd.isna(r['p']) else ('$<$0.005' if r['p'] < 0.005 else f(r.p, 3))
+        return f'\\quad {rot} & {f(r.estimativa / escala, d)} & {ic} & {p_} \\\\'
+
+    def painel(t):
+        return f'\\multicolumn{{4}}{{l}}{{\\textit{{{t}}}}} \\\\'
+
+    linhas = [painel('A. Pass-through: reais of spending per real of 2021 complementation (fuzzy kink)'),
+              kl('pass-through, main (MSE-optimal h, local linear)', 'Main (MSE-optimal $h$, local linear)'),
+              kl('pass-through, local quadratic', 'Local quadratic'), kl('pass-through, h = 0.1', '$h = 0.1$'),
+              kl('pass-through, h = 0.2', '$h = 0.2$'),
+              kl('difference in kinks: pre-period change (2016-17 to 2018-19)', 'Pre-period change, 2016-17 to 2018-19 (should be 0)'),
+              kl('difference in kinks: main minus pre-period change', 'Main minus pre-period change'),
+              kl('data check: complementation recorded as revenue in 2021', 'Data check: complementation recorded as revenue (should be 1)'),
+              painel('B. Kinks in levels: R\\$ 1,000 per enrolled student per unit of $x$ (sharp kink)'),
+              kl('first-stage kink (reais per enrolled student per unit of x)', 'First stage: 2021 complementation at $x = 0$', 1000),
+              kl('reduced-form kink in spending', 'Reduced form: spending at $x = 0$', 1000),
+              kl('permutation test (h = 0.2, 200 placebo thresholds)', 'Reduced form at $x = 0$, $h = 0.2$; $p$ from 200 placebo thresholds', 1000)]
+    for x_ in ('-0.10', '-0.05', '+0.05', '+0.10'):
+        linhas.append(kl(f'placebo threshold x = {x_}', f'Spending at placebo threshold $x = {x_}$', 1000))
+    linhas += [painel('C. Predetermined variables: units of each variable per unit of $x$ (sharp kink)'),
+               kl('predetermined: 2019 spending per student (reais of 2021)', '2019 spending per student (R\\$ 1,000 of 2021)', 1000),
+               kl('predetermined: INSE 2019', 'INSE 2019'), kl('predetermined: ln population 2020', 'ln population 2020'),
+               kl('predetermined: ICMS share 2019', 'ICMS share of current revenue 2019'),
+               painel('D. Density'),
+               f'\\quad Density of $x$ at the threshold & & & {f(k.loc["density test at x = 0", "p"], 3)} \\\\']
     tabela('t6_kink', 'Test & Estimate & Robust 95\\% interval & $p$', linhas,
-           'Fuzzy regression kink at the 2021 threshold (\\texttt{rdrobust}, local linear, triangular kernel, MSE-optimal bandwidth '
-           'unless stated). Outcome: change in education spending per enrolled student between 2018-2019 and 2021-2022, reais of 2021. '
-           'Pass-through: reais of spending per real of 2021 complementation. Sharp kinks for predetermined variables and placebo thresholds.', 'lrcr')
+           'Regression kink at the 2021 threshold (\\texttt{rdrobust}, local linear, triangular kernel, MSE-optimal bandwidth unless '
+           'stated). $x$: position relative to the 2021 threshold, $\\text{VAAT}_{2021}/4{,}846.26 - 1$. Outcome: change in education '
+           'spending per enrolled student between 2018-2019 and 2021-2022, reais of 2021. Panel A divides the kink in spending by the '
+           'kink in the 2021 complementation; panels B and C are kinks in the slope of each variable at the threshold. Density: test '
+           'of Cattaneo, Jansson and Ma (2020).', 'lrcr')
+
+    # T7: revenue lines (exploratory, script 29)
+    nomes7 = [('gasto_educacao', 'Education spending'), ('vaat_previsto', 'VAAT money predicted by the dose'),
+              ('vaat_recebido', 'VAAT money received'), ('complementacao_uniao', 'Union complementation recorded as revenue'),
+              ('fundeb_recebido', 'Transfers from the state Fundeb, gross'), ('deducao_fundeb', 'Own contribution to the state Fundeb'),
+              ('fundeb_liquido', 'Transfers from the state Fundeb, net of the contribution'), ('receita_corrente', 'Current revenue'),
+              ('impostos', 'Own taxes'), ('icms', 'ICMS quota'), ('fpm', 'FPM'), ('precatorios_fundef', 'Fundef court-ordered payments')]
+    anos7 = (2018, 2020, 2021, 2023, 2025)
+    linhas = []
+    for c, rot in nomes7:
+        t = e29[e29['serie'] == c].set_index('ano')
+        cel = ['0' if c.startswith('vaat') and y < 2021 else          # no VAAT money before 2021
+               f'{f(t.loc[y, "beta"], 0)} ({f(t.loc[y, "se"], 0)})' if y in t.index and pd.notna(t.loc[y, 'beta']) else '' for y in anos7]
+        pp = '' if c.startswith('vaat') else f(t['p_pre_wild'].iloc[0], 3)
+        linhas.append(rot + ' & ' + ' & '.join(cel) + f' & {pp} \\\\')
+    tabela('t7_receitas', 'Series & 2018 & 2020 & 2021 & 2023 & 2025 & Pre-trend $p$', linhas,
+           'Event-study coefficients of the dose relative to 2019, standard errors in parentheses, in reais of 2025 per student enrolled '
+           'in 2019, per R\\$ 1,000 of dose, with unit and state-by-year fixed effects and the covariates interacted with year. Revenues: '
+           'municipal accounts (DCA, Annex I-C, gross revenue realized). Own contribution to the state Fundeb: the deduction recorded '
+           'for it, in absolute value; municipalities without that line are missing in the two rows that use it. VAAT money: treatment '
+           'data (December portarias and the 2023 and 2024 adjustments) times the weighted enrollment of the 2021 VAAT. Pre-trend $p$: '
+           'wild cluster bootstrap test that the coefficients of 2015 to 2018 are zero (own taxes: 2018 only). Exploratory, not in the '
+           'plan.', 'lrrrrrr')
+
+    # T8: learning in all public schools of the municipality (exploratory, script 30)
+    pb = ler('30_publica.csv')
+    linhas = []
+    curto = {'All public schools': 'All public schools', 'All public schools, same municipalities as the municipal network':
+             'All public schools, common sample', 'Municipal network, same municipalities': 'Municipal network, common sample',
+             'All public schools, 2025 net of the 2009-2017 linear trend': 'All public schools, net of the linear trend'}
+    for g in (5, 9):
+        linhas.append(f'\\multicolumn{{7}}{{l}}{{\\textit{{{g}th grade}}}} \\\\')
+        for _, r in pb[pb['grade'] == g].iterrows():
+            nome = '\\quad ' + curto[r['especificacao'].rsplit(',', 1)[0]]
+            pp = f(r['p_pre_wild'], 3) if pd.notna(r['p_pre_wild']) else ''
+            nn = n(r['n']) if pd.notna(r['n']) else ''
+            linhas.append(f'{nome} & {f(r.beta, 4)} & ({f(r.se, 4)}) & {f(r.beta_p75_dp, 3)} & '
+                          f'[{f(r.lo_p75_dp, 3)}, {f(r.hi_p75_dp, 3)}] & {nn} & {pp} \\\\')
+    tabela('t8_publica', 'Outcome & $\\beta$ & (SE) & At p75, SD & 95\\% interval & Municipalities & Pre-trend $p$', linhas,
+           'Change in N from 2019 to 2025 per R\\$ 1,000 of predicted dose, with state fixed effects, the covariates of the main '
+           'specification and errors clustered by immediate region. All public schools: the Saeb mean of the state, municipal and '
+           'federal schools of the municipality in Inep\'s Ideb files, which the movement of students between networks does not change. '
+           'Common sample: municipalities where both all public schools and the municipal network have N in 2019 and 2025. '
+           'Net of the linear trend: the 2025 event-study coefficient minus the extrapolation of a line fitted to the coefficients of '
+           '2009 to 2017, as pre-registered for the municipal network, with a normal-approximation interval; pre-trend $p$ from the wild '
+           'cluster bootstrap. SD: student standard deviations at the 75th percentile of the dose. Exploratory, not in the plan.',
+           'lrrrcrr')
+    num['publica'] = {r['especificacao']: [float(r['beta_p75_dp']), float(r['lo_p75_dp']), float(r['hi_p75_dp'])] for _, r in pb.iterrows()}
 
     # numbers quoted in the text
     num['p75'] = P75
