@@ -101,10 +101,12 @@ appendix lists every departure from the plan and every analysis that is not in i
 is an earlier draft, kept for reference. Tables and figures are built by script 28 from the results
 files; every number in the text comes from a file in `results/`.
 
-The version submitted to the journal (tag `v1.2-efp`) is archived on Zenodo as version 1.2 of the code
-and data, [doi:10.5281/zenodo.24434251](https://doi.org/10.5281/zenodo.24434251). Earlier versions have the
-same code and results: version 1.1 (tag `v1.1-efp`,
-[doi:10.5281/zenodo.24433728](https://doi.org/10.5281/zenodo.24433728)) said in the abstract and the
+The version submitted to the journal (tag `v1.3-efp`) is archived on Zenodo as version 1.3 of the code
+and data, [doi:10.5281/zenodo.24440068](https://doi.org/10.5281/zenodo.24440068). Earlier versions have the
+same code and results: version 1.2 (tag `v1.2-efp`,
+[doi:10.5281/zenodo.24434251](https://doi.org/10.5281/zenodo.24434251)) did not spell out the Brazilian
+acronyms (VAAT, Fundeb, Ideb and others) at first use; version 1.1 (tag `v1.1-efp`,
+[doi:10.5281/zenodo.24433728](https://doi.org/10.5281/zenodo.24433728)) also said in the abstract and the
 introduction that every network below the minimum receives the VAAT, without the condition that it submit
 its fiscal data on time; version 1.0 (tag `v1.0-efp`,
 [doi:10.5281/zenodo.24432767](https://doi.org/10.5281/zenodo.24432767)) also did not cite the archived
