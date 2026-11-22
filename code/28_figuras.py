@@ -448,7 +448,7 @@ if __name__ == '__main__':
     tabela('t9_nunca_habilitadas', ' & Main sample & Habilitated later & Never habilitated in 2021', linhas,
            'Municipal networks. Main sample: the networks in the mid-2021 list (Portarias Interministeriais 3 and 4/2021). Habilitated '
            'later: the 105 networks that received in 2021 without being in that list. Never habilitated in 2021: all other municipalities '
-           '(Brasília excluded). Means unless stated; spending and N as in Table~\\ref{tab:descritivas}.', 'lrrr')
+           '(Brasília, Fernando de Noronha and Boa Esperança do Norte, which had no municipal network in 2021, excluded). Means unless stated; spending and N as in Table~\\ref{tab:descritivas}.', 'lrrr')
 
     # T10: pre-registered heterogeneity of P1 and P2
     h1 = ler('22_p1_heterogeneidade.csv').assign(desfecho='Spending per student (R\\$)')

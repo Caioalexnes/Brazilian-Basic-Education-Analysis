@@ -127,7 +127,9 @@ if __name__ == '__main__':
     # 7. municipalities never habilitated in 2021
     mun = json.load(open(os.path.join(DADOS, 'ibge_municipios.json')))
     todos = pd.DataFrame({'ibge': [m['id'] for m in mun], 'uf': [m['regiao-imediata']['regiao-intermediaria']['UF']['sigla'] for m in mun]})
-    todos = todos[todos['ibge'] != 5300108]          # Brasília: the Federal District has no municipal network
+    # no municipal network in 2021: Brasília (the Federal District), Fernando de Noronha (a state district of Pernambuco)
+    # and Boa Esperança do Norte (created in 2025)
+    todos = todos[~todos['ibge'].isin([5300108, 2605459, 5101837])]
     r13 = pd.read_csv(os.path.join(RES, '13_vaat_redes.csv'), sep=';')
     todos['grupo'] = np.where(todos['ibge'].isin(a['ibge']), 'main sample', np.where(todos['ibge'].isin(r13['ibge']), 'habilitated later', 'never habilitated in 2021'))
     pop = json.load(open(os.path.join(DADOS, 'pop_2020.json')))[1:]
