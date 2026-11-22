@@ -3,8 +3,8 @@
 Code and data for a paper in preparation by Caio A. F. Cunha (independent researcher, ORCID
 [0009-0008-2153-901X](https://orcid.org/0009-0008-2153-901X)) on the spending per student and the
 learning outcomes of Brazil's municipal school networks, and on the federal VAAT complementation of
-the Fundeb, which since 2021 tops up every network whose resources per weighted student fall below a
-national minimum.
+the Fundeb, which since 2021 tops up the networks whose resources per weighted student fall below a
+national minimum, provided they submit their fiscal data on time.
 
 The repository has two parts:
 
@@ -101,10 +101,14 @@ appendix lists every departure from the plan and every analysis that is not in i
 is an earlier draft, kept for reference. Tables and figures are built by script 28 from the results
 files; every number in the text comes from a file in `results/`.
 
-The version submitted to the journal (tag `v1.1-efp`) is archived on Zenodo as version 1.1 of the code
-and data, [doi:10.5281/zenodo.24433728](https://doi.org/10.5281/zenodo.24433728). It differs from version
-1.0 (tag `v1.0-efp`, [doi:10.5281/zenodo.24432767](https://doi.org/10.5281/zenodo.24432767)) only in
-citing the archived copies of the raw data files.
+The version submitted to the journal (tag `v1.2-efp`) is archived on Zenodo as version 1.2 of the code
+and data, [doi:10.5281/zenodo.24434251](https://doi.org/10.5281/zenodo.24434251). Earlier versions have the
+same code and results: version 1.1 (tag `v1.1-efp`,
+[doi:10.5281/zenodo.24433728](https://doi.org/10.5281/zenodo.24433728)) said in the abstract and the
+introduction that every network below the minimum receives the VAAT, without the condition that it submit
+its fiscal data on time; version 1.0 (tag `v1.0-efp`,
+[doi:10.5281/zenodo.24432767](https://doi.org/10.5281/zenodo.24432767)) also did not cite the archived
+copies of the raw data files.
 
 ## Scripts (`code/`)
 
