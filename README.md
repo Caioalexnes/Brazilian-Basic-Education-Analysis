@@ -12,9 +12,9 @@ The repository has two parts:
    the municipal networks from 2017 to 2025, net of the students' socioeconomic level, and a test of
    whether the larger 2025 coefficient measures an effect of money or money going to networks that
    were already doing well.
-2. **Causal** (`pap/`, scripts 13 and 14): the treatment data of the VAAT complementation from 2021 to
-   2025 and the pre-analysis plan of a study of its effects on spending, school inputs and learning.
-   The outcome regressions will be added only after the plan is deposited.
+2. **Causal** (`pap/`, scripts 13 to 30, `paper/`): the treatment data of the VAAT complementation from
+   2021 to 2025, the pre-analysis plan of a study of its effects on spending, school inputs and
+   learning, the tests of its estimators on simulated data, the registered analyses and the paper.
 
 The descriptive scripts were first written for the essay *Dinheiro dos Outros nos Outros*, whose
 repository is [Others-money-on-others](https://github.com/Caioalexnes/Others-money-on-others). All data
@@ -72,7 +72,9 @@ complementation that the legal formula predicts from the 2021 VAAT of each netwo
 revenues; a comparison between the municipal and the state network of the same municipality; and a
 regression kink at the 2021 threshold for spending. The plan was written before any outcome was
 related to the treatment. Scripts 13 and 14 reproduce every number in it and use no outcome data in
-relation to the dose. The outcome regressions will be added only after the plan is deposited.
+relation to the dose. The outcome regressions were run only after the plan and its addendum were
+deposited, in two stages whose implementation details were fixed beforehand in dated files
+(`pap/detalhes_etapa3.md` for spending and school inputs, `pap/detalhes_etapa4.md` for learning).
 Version 2.0 of the plan was deposited on Zenodo on 20 November 2026,
 [doi:10.5281/zenodo.24391651](https://doi.org/10.5281/zenodo.24391651); it is the file
 `pap/vaat_pap.pdf` of commit `06ba1ca` (tag `pap-v2.0`) of this repository.
@@ -91,6 +93,13 @@ The 2021 VAAT of the 5,234 networks habilitated by mid-2021 comes from the annex
 Estudo Técnico 15/2021, which reproduces Portarias Interministeriais 3/2021 and 4/2021. For the 1,422
 recipients that are also in the official December 2021 list (Portaria 10/2021), the two sources agree
 to within 0.024%. Another 105 recipients were habilitated later and are kept apart.
+
+## Paper
+
+`paper/vaat_efp.tex` (and its PDF) is the paper, formatted for *Education Finance and Policy*; its
+appendix lists every departure from the plan and every analysis that is not in it. `paper/vaat_artigo.tex`
+is an earlier draft, kept for reference. Tables and figures are built by script 28 from the results
+files; every number in the text comes from a file in `results/`.
 
 ## Scripts (`code/`)
 
@@ -117,6 +126,7 @@ to within 0.024%. Another 105 recipients were habilitated later and are kept apa
 | `27_honestdid.py` | HonestDiD relative-magnitudes bounds on the 2025 event-study coefficient of each grade (needs R with HonestDiD) | `results/27_*` |
 | `29_receitas.py` | Exploratory, not in the plan: downloads the revenue lines of the municipal accounts (DCA, Annex I-C, 2015 to 2025) and decomposes the rise in education spending by source (transfers from the state Fundeb, VAAT money received, Union complementation and others) with event studies on a fixed 2019 denominator. The raw lines (about 90 MB) are not in the repository; the components by municipality and year are | `results/29_*` |
 | `30_aprendizagem_publica.py` | Exploratory, not in the plan, added after a referee-style review of the draft: learning (N, 2019 to 2025) in all public schools of the municipality (Inep's "Pública" network), which the movement of students between state and municipal schools does not change, with the specification of P2, its event study and the linear-trend correction | `results/30_*` |
+| `31_revisao.py` | Computations added after an independent review of the draft: predicted and received VAAT money (amounts and slope), spending per student and revenues in logs, the school census behind the 2021 VAAT, the linear-trend correction split into level and slope, the VAAR and the dose, the municipalities never habilitated in 2021, and the implied learning per R$ 1,000 | `results/31_*` |
 | `28_figuras.py` | Figures and tables of the paper and the numbers quoted in its text, from the results files | `paper/figuras/`, `paper/tabelas/`, `results/28_numeros.json` |
 
 Run them in order from `code/` with Python 3 (pandas, numpy, scipy, openpyxl and matplotlib; scripts 08

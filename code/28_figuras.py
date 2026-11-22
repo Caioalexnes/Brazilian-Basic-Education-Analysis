@@ -1,8 +1,9 @@
 """Figures and tables of the paper, from the results files of scripts 13 to 27. Reads no raw data except the
 Ideb files and the enrollment by network (script 25) for the descriptive table. Tables t7 (revenue lines, script 29)
-and t8 (all public schools, script 30) report exploratory analyses added after a referee-style review.
+and t8 (all public schools, script 30) report exploratory analyses added after a referee-style review; t9 to t14 and
+f10 report registered and exploratory results added after an independent review (script 31).
 
-Outputs: paper/figuras/f1 to f9 (.pdf and .png), paper/tabelas/t1 to t8 (.tex), results/28_numeros.json (every
+Outputs: paper/figuras/f1 to f10 (.pdf and .png), paper/tabelas/t1 to t14 (.tex), results/28_numeros.json (every
 number quoted in the text that is not in a table).
 """
 import os, json, importlib.util, warnings
@@ -377,7 +378,7 @@ if __name__ == '__main__':
            'stated). $x$: position relative to the 2021 threshold, $\\text{VAAT}_{2021}/4{,}846.26 - 1$. Outcome: change in education '
            'spending per enrolled student between 2018-2019 and 2021-2022, reais of 2021. Panel A divides the kink in spending by the '
            'kink in the 2021 complementation; panels B and C are kinks in the slope of each variable at the threshold. Density: test '
-           'of Cattaneo, Jansson and Ma (2020).', 'lrcr')
+           'of \\citet{cattaneo2020}.', 'lrcr')
 
     # T7: revenue lines (exploratory, script 29)
     nomes7 = [('gasto_educacao', 'Education spending'), ('vaat_previsto', 'VAAT money predicted by the dose'),
@@ -386,21 +387,27 @@ if __name__ == '__main__':
               ('fundeb_liquido', 'Transfers from the state Fundeb, net of the contribution'), ('receita_corrente', 'Current revenue'),
               ('impostos', 'Own taxes'), ('icms', 'ICMS quota'), ('fpm', 'FPM'), ('precatorios_fundef', 'Fundef court-ordered payments')]
     anos7 = (2018, 2020, 2021, 2023, 2025)
+    rv7 = json.load(open(os.path.join(RES, '31_revisao.json')))
     linhas = []
     for c, rot in nomes7:
         t = e29[e29['serie'] == c].set_index('ano')
         cel = ['0' if c.startswith('vaat') and y < 2021 else          # no VAAT money before 2021
                f'{f(t.loc[y, "beta"], 0)} ({f(t.loc[y, "se"], 0)})' if y in t.index and pd.notna(t.loc[y, 'beta']) else '' for y in anos7]
         pp = '' if c.startswith('vaat') else f(t['p_pre_wild'].iloc[0], 3)
-        linhas.append(rot + ' & ' + ' & '.join(cel) + f' & {pp} \\\\')
-    tabela('t7_receitas', 'Series & 2018 & 2020 & 2021 & 2023 & 2025 & Pre-trend $p$', linhas,
+        # logs only for series that are positive in every municipality (not the Union complementation, zero in 2019 outside the
+        # VAAF states, nor the net Fundeb transfers, negative for net contributors)
+        lg = rv7['receitas_log'].get(c) if c not in ('complementacao_uniao', 'fundeb_liquido') else None
+        lgc = f'{f(lg[0], 2)} ({f(lg[1], 2)})' if lg else ''
+        linhas.append(rot + ' & ' + ' & '.join(cel) + f' & {pp} & {lgc} \\\\')
+    tabela('t7_receitas', 'Series & 2018 & 2020 & 2021 & 2023 & 2025 & Pre-trend $p$ & $100 \\times \\Delta \\ln$, 2019--2025', linhas,
            'Event-study coefficients of the dose relative to 2019, standard errors in parentheses, in reais of 2025 per student enrolled '
            'in 2019, per R\\$ 1,000 of dose, with unit and state-by-year fixed effects and the covariates interacted with year. Revenues: '
            'municipal accounts (DCA, Annex I-C, gross revenue realized). Own contribution to the state Fundeb: the deduction recorded '
            'for it, in absolute value; municipalities without that line are missing in the two rows that use it. VAAT money: treatment '
            'data (December portarias and the 2023 and 2024 adjustments) times the weighted enrollment of the 2021 VAAT. Pre-trend $p$: '
-           'wild cluster bootstrap test that the coefficients of 2015 to 2018 are zero (own taxes: 2018 only). Exploratory, not in the '
-           'plan.', 'lrrrrrr')
+           'wild cluster bootstrap test that the coefficients of 2015 to 2018 are zero (own taxes: 2018 only). Last column: long '
+           'difference of 100 times the log of each series in reais of 2025, from 2019 to 2025, per R\\$ 1,000 of dose, with the '
+           'specification of Table~\\ref{tab:gasto} (municipalities with positive values in both years). Exploratory, not in the plan.', 'lrrrrrrr')
 
     # T8: learning in all public schools of the municipality (exploratory, script 30)
     pb = ler('30_publica.csv')
@@ -426,6 +433,107 @@ if __name__ == '__main__':
            'cluster bootstrap. SD: student standard deviations at the 75th percentile of the dose. Exploratory, not in the plan.',
            'lrrrcrr')
     num['publica'] = {r['especificacao']: [float(r['beta_p75_dp']), float(r['lo_p75_dp']), float(r['hi_p75_dp'])] for _, r in pb.iterrows()}
+
+    # ---- tables and figure added after the independent review (script 31 and registered results left out of the draft)
+    rv = json.load(open(os.path.join(RES, '31_revisao.json')))
+    num['revisao'] = rv
+
+    # T9: municipalities never habilitated in 2021 (plan, Section 3)
+    nh = ler('31_nunca_habilitadas.csv').set_index('grupo')
+    cols = ['main sample', 'habilitated later', 'never habilitated in 2021']
+    defs = [('Municipalities', 'municipios', None), ('Northeast (share)', 'nordeste', 2), ('Population 2020 (thousands, median)', 'pop_mediana_mil', 1),
+            ('Reported the 2019 accounts (share)', 'reporta_dca_2019', 3), ('Spending per student 2019 (R\\$ of 2025)', 'gasto_aluno_2019', 0),
+            ('INSE 2019', 'inse_2019', 2), ('N, 5th grade, 2019', 'N_5_2019', 2)]
+    linhas = [rot + ' & ' + ' & '.join(n(nh.loc[c, col]) if d is None else f(nh.loc[c, col], d) for c in cols) + ' \\\\' for rot, col, d in defs]
+    tabela('t9_nunca_habilitadas', ' & Main sample & Habilitated later & Never habilitated in 2021', linhas,
+           'Municipal networks. Main sample: the networks in the mid-2021 list (Portarias Interministeriais 3 and 4/2021). Habilitated '
+           'later: the 105 networks that received in 2021 without being in that list. Never habilitated in 2021: all other municipalities '
+           '(Brasília excluded). Means unless stated; spending and N as in Table~\\ref{tab:descritivas}.', 'lrrr')
+
+    # T10: pre-registered heterogeneity of P1 and P2
+    h1 = ler('22_p1_heterogeneidade.csv').assign(desfecho='Spending per student (R\\$)')
+    h2 = ler('26_p2_heterogeneidade.csv')
+    rotg = {'Northeast': 'Northeast', 'INSE 2019 below the median': 'INSE 2019 below the median', 'IEI share above the median': 'IEI share above the median'}
+    linhas = []
+    for nome, h, d in (('Spending per student (R\\$), P1', h1, 1), ('N, 5th grade, P2', h2[h2['desfecho'] == 'N 5th grade'], 4),
+                       ('N, 9th grade, P2', h2[h2['desfecho'] == 'N 9th grade'], 4)):
+        linhas.append(f'\\multicolumn{{6}}{{l}}{{\\textit{{{nome}}}}} \\\\')
+        for _, r in h.iterrows():
+            linhas.append(f'\\quad {rotg[r["grupo"]]} & {f(r.beta_dentro, d)} ({f(r.se_dentro, d)}) & {f(r.beta_fora, d)} ({f(r.se_fora, d)}) & '
+                          f'{f(r.diferenca, d)} & ({f(r.se_diferenca, d)}) & {f(r.p_diferenca, 3)} \\\\')
+    tabela('t10_heterogeneidade', 'Group & In the group & Outside & Difference & (SE) & $p$', linhas,
+           'Pre-registered interactions of the dose with each group indicator (plan, Section 8), one regression per row, with the '
+           'specification of Table~\\ref{tab:gasto}. Coefficients per R\\$ 1,000 of predicted dose, standard errors in parentheses; '
+           'changes from 2019 to 2025.', 'lrrrrr')
+
+    # T11: spending per student in reais and in logs
+    gl = ler('31_gasto_niveis_logs.csv')
+    linhas = [f'From {r.base} & {f(r.beta_reais, 1)} & ({f(r.se_reais, 1)}) & {f(r.beta_log, 2)} & ({f(r.se_log, 2)}) & {n(r.n)} \\\\' for _, r in gl.iterrows()]
+    tabela('t11_gasto_logs', 'Long difference & Reais & (SE) & $100 \\times \\Delta \\ln$ & (SE) & Networks', linhas,
+           'Change in spending per student to 2025 per R\\$ 1,000 of predicted dose, in reais of 2025 and in log points; specification of '
+           'Table~\\ref{tab:gasto}. The first row in reais is the pre-registered estimate. Exploratory except that row.', 'lrrrrr')
+
+    # T12: ATT^o of the secondary outcomes (S2 and S1)
+    s2 = ler('22_s2.csv'); s1 = ler('26_s1.csv')
+    rot_s1 = {'ideb': 'Ideb', 'mat': 'Mathematics (points)', 'por': 'Portuguese (points)', 'P': 'Flow indicator P', 'N': 'N, 2019 to 2023', 'INSE': 'INSE of the network, 2019 to 2023'}
+    linhas = ['\\multicolumn{4}{l}{\\textit{Spending by stage and school inputs (S2), 2019 to 2025}} \\\\']
+    for c, rot in nomes.items():
+        r = s2[(s2['desfecho'] == c) & (s2['ano'] == 2025)].iloc[0]
+        d = 1 if c.startswith('gasto') else 4
+        linhas.append(f'\\quad {rot} & {f(r.att_o, d)} & [{f(r.att_o_lo, d)}, {f(r.att_o_hi, d)}] & {f(r.beta, d)} \\\\')
+    linhas.append('\\multicolumn{4}{l}{\\textit{Secondary learning outcomes (S1), 2019 to 2025 unless stated}} \\\\')
+    for _, r in s1.iterrows():
+        nome = rot_s1[r['desfecho']] + ('' if pd.isna(r['grade']) else f', {int(r["grade"])}th grade')
+        d = 3 if r['desfecho'] in ('mat', 'por') else 4
+        linhas.append(f'\\quad {nome} & {f(r.att_o, d)} & [{f(r.att_o_lo, d)}, {f(r.att_o_hi, d)}] & {f(r.beta, d)} \\\\')
+    tabela('t12_att_secundarios', 'Outcome & ATT$^o$ & 95\\% interval & $\\beta$', linhas,
+           'ATT$^o$: average effect on networks with positive dose relative to zero-dose networks, from the cubic B-spline in the dose '
+           'with the fixed effects and covariates of Table~\\ref{tab:gasto}; intervals from 999 bootstrap draws over immediate regions. '
+           '$\\beta$: the dose coefficient of Tables~\\ref{tab:insumos} and~\\ref{tab:aprendizagem}, per R\\$ 1,000 of predicted dose.', 'lrcr')
+
+    # T13: the trend correction of the learning event studies, and the balanced panel
+    td = ler('31_tendencia.csv')
+    linhas = []
+    for _, r in td.iterrows():
+        linhas.append(f'{r.serie} & {f(r.beta, 4)} & {f(r.nivel_2019, 4)} & {f(r.inclinacao * 6, 4)} & {f(r.liquido, 4)} & {f(r.liquido_origem, 4)} ({f(r.se_origem, 4)}) \\\\')
+    linhas.append('\\midrule')
+    for g in (5, 9):
+        t = e26[(e26['analise'] == f'N {g}th grade, balanced panel') & (e26['ano'] == 2025)].iloc[0]
+        linhas.append(f'Municipal network, balanced panel, {g}th grade & {f(t.beta, 4)} & & & {f(t.beta2025_menos_tendencia, 4)} & \\\\')
+    tabela('t13_tendencia', ' & & \\multicolumn{2}{c}{Fitted line (2009--2017)} & \\multicolumn{2}{c}{2025 net of the line} \\\\\n'
+           '\\cmidrule(lr){3-4}\\cmidrule(lr){5-6}\nEvent study & 2025 coefficient & Level in 2019 & Slope $\\times$ 6 & Pre-registered & Through zero in 2019',
+           linhas,
+           'Coefficients of the dose on N per R\\$ 1,000, relative to 2019. Pre-registered correction: a line with free intercept fitted to '
+           'the coefficients of 2009 to 2017 and extrapolated to 2025; it subtracts the level of the line in 2019 plus six years of its slope. '
+           'Through zero: the same line forced to pass through zero in 2019, the reference year (exploratory; standard error by the delta '
+           'method). Balanced panel: networks with N in every round (pre-registered robustness check).', 'lrrrrr')
+
+    # T14: HonestDiD relative-magnitudes bounds
+    hd = {g: ler(f'27_honestdid_{g}.csv').set_index('Mbar') for g in (5, 9)}
+    linhas = []
+    for m in ('original', '0.5', '1.0', '1.5', '2.0'):
+        rot = 'Original interval' if m == 'original' else f'$\\bar M = {float(m):g}$'
+        linhas.append(rot + ' & ' + ' & '.join(f'[{f(hd[g].loc[m, "lb"], 4)}, {f(hd[g].loc[m, "ub"], 4)}]' for g in (5, 9)) + ' \\\\')
+    linhas.append('Breakdown $\\bar M$ & ' + ' & '.join(f(hd[g].loc['breakdown', 'lb'], 1) for g in (5, 9)) + ' \\\\')
+    tabela('t14_honestdid', ' & 5th grade & 9th grade', linhas,
+           'Relative-magnitudes bounds of \\citet{rambachan2023} for the 2025 event-study coefficient of N per R\\$ 1,000 of predicted dose '
+           '(HonestDiD 0.2.8), pre-registered for $\\bar M \\in \\{0.5, 1, 1.5, 2\\}$. The breakdown value is zero because the original '
+           'interval already includes zero. In the simulations behind the plan\'s addendum, with 2025 three rounds after the reference '
+           'year, these bounds were wide even with exactly parallel trends.', 'lcc')
+
+    # F10: dose-response curves of learning (P2)
+    cv = ler('26_p2_curva.csv')
+    fig, axs = plt.subplots(1, 2, figsize=(6.4, 2.6), sharey=True)
+    for ax, g in zip(axs, (5, 9)):
+        c = cv[cv['grade'] == g]
+        k = SD_N[g]
+        ax.fill_between(c['dose'], c['lo'] * k, c['hi'] * k, color=AZUL, alpha=0.15, lw=0)
+        ax.plot(c['dose'], c['att'] * k, color=AZUL)
+        ax.axhline(0, color=CINZA, lw=0.8)
+        ax.set_title(f'{"a" if g == 5 else "b"}. N, {g}th grade', fontsize=9, loc='left')
+        ax.set_xlabel('Predicted dose (R\\$ 1,000)')
+    axs[0].set_ylabel('ATT(d), student SD')
+    salvar(fig, 'f10_curva_aprendizagem')
 
     # numbers quoted in the text
     num['p75'] = P75
