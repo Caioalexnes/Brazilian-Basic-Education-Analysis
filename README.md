@@ -101,8 +101,10 @@ appendix lists every departure from the plan and every analysis that is not in i
 is an earlier draft, kept for reference. Tables and figures are built by script 28 from the results
 files; every number in the text comes from a file in `results/`.
 
-The version submitted to the journal (tag `v1.0-efp`) is archived on Zenodo as version 1.0 of the code
-and data, [doi:10.5281/zenodo.24432767](https://doi.org/10.5281/zenodo.24432767).
+The version submitted to the journal (tag `v1.1-efp`) is archived on Zenodo as version 1.1 of the code
+and data, [doi:10.5281/zenodo.24433728](https://doi.org/10.5281/zenodo.24433728). It differs from version
+1.0 (tag `v1.0-efp`, [doi:10.5281/zenodo.24432767](https://doi.org/10.5281/zenodo.24432767)) only in
+citing the archived copies of the raw data files.
 
 ## Scripts (`code/`)
 
@@ -219,6 +221,11 @@ Municipalities may correct their DCA after the deadline, so a new download may d
 
 SHA-256 checksums of the files used are in `DATA_SHA256SUMS.txt`. The Inep files, the Portarias and the
 Câmara study are not included because of their size; the VAAR extracted from the Portaria is in `results/08_vaar_2025.csv`.
+Copies of all the files in the table above, and of the raw revenue lines of script 29, are archived on
+Zenodo, [doi:10.5281/zenodo.24433617](https://doi.org/10.5281/zenodo.24433617); for the files listed in
+`DATA_SHA256SUMS.txt` the checksums are the same. The README of that record gives the original address of
+each file and its path here; with the files in place, script 00 and the download step of script 29 are not
+needed.
 
 **Inep's certificate.** `download.inep.gov.br` does not send the intermediate certificate of its TLS
 chain, so command-line downloads fail certificate verification (browsers fetch the missing
@@ -226,7 +233,7 @@ certificate on their own). `certs/rnp_icpedu_gr46_ov_tls_ca_2025.pem` is that pu
 certificate (RNP ICPEdu GR46 OV TLS CA 2025, issued by GlobalSign Root R46, available at
 `http://secure.globalsign.com/cacert/rnpicpedugr46ovtlsca2025.crt`); script 00 adds it to the usual
 root certificates and keeps verification on. If the download fails in your environment, download the
-files with a browser into `data/inep/`.
+files with a browser into `data/inep/`, or take them from the data record above.
 
 ## Limits
 
