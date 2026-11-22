@@ -101,6 +101,9 @@ appendix lists every departure from the plan and every analysis that is not in i
 is an earlier draft, kept for reference. Tables and figures are built by script 28 from the results
 files; every number in the text comes from a file in `results/`.
 
+The version submitted to the journal (tag `v1.0-efp`) is archived on Zenodo as version 1.0 of the code
+and data, [doi:10.5281/zenodo.24432767](https://doi.org/10.5281/zenodo.24432767).
+
 ## Scripts (`code/`)
 
 | Script | What it does | Output |
