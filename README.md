@@ -1,7 +1,8 @@
 # Where does federal equalization money go? Brazil's Fundeb VAAT
 
-Code and data for a paper in preparation by Caio A. F. Cunha (independent researcher, ORCID
-[0009-0008-2153-901X](https://orcid.org/0009-0008-2153-901X)) on the spending per student and the
+Code and data for a paper by Caio A. F. Cunha (independent researcher, ORCID
+[0009-0008-2153-901X](https://orcid.org/0009-0008-2153-901X)), posted as a preprint on SSRN
+([doi:10.2139/ssrn.7740184](https://doi.org/10.2139/ssrn.7740184)), on the spending per student and the
 learning outcomes of Brazil's municipal school networks, and on the federal VAAT complementation of
 the Fundeb, which since 2021 tops up the networks whose resources per weighted student fall below a
 national minimum, provided they submit their fiscal data on time.
@@ -100,6 +101,9 @@ to within 0.024%. Another 105 recipients were habilitated later and are kept apa
 appendix lists every departure from the plan and every analysis that is not in it. `paper/vaat_artigo.tex`
 is an earlier draft, kept for reference. Tables and figures are built by script 28 from the results
 files; every number in the text comes from a file in `results/`.
+
+The paper was posted as a preprint on SSRN on 2 December 2026,
+[doi:10.2139/ssrn.7740184](https://doi.org/10.2139/ssrn.7740184).
 
 The version submitted to the journal (tag `v1.3-efp`) is archived on Zenodo as version 1.3 of the code
 and data, [doi:10.5281/zenodo.24440068](https://doi.org/10.5281/zenodo.24440068). Earlier versions have the
